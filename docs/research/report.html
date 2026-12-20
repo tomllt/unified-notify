@@ -20,7 +20,7 @@
 <p data-claim="C15">设计建议：把可靠受理、异步执行和外部结果分开。先原子记录通知意图与后续义务，再由执行器调度；未知结果不冒充失败，也不自动换供应商重发。 <a href="#sources">来源与方法</a></p>
 <figure aria-label="原创架构流程图">
 <svg aria-roledescription="流程图" data-kind="diagram" role="img" aria-label="建议的统一通知处理链路" viewBox="0 0 640 560" style="width:100%;height:auto;display:block" xmlns="http://www.w3.org/2000/svg"><title>统一通知处理链路</title><rect x="20" y="10" width="600" height="64" rx="8" fill="var(--panel)" stroke="var(--line)"/><text x="320" y="50" text-anchor="middle" fill="var(--fg)" font-size="24" font-family="sans-serif">业务调用方与可靠受理</text><text x="320" y="96" text-anchor="middle" fill="var(--soft)" font-size="24">↓</text><rect x="20" y="102" width="600" height="64" rx="8" fill="var(--panel)" stroke="var(--line)"/><text x="320" y="142" text-anchor="middle" fill="var(--fg)" font-size="24" font-family="sans-serif">事务意图与可恢复待办</text><text x="320" y="188" text-anchor="middle" fill="var(--soft)" font-size="24">↓</text><rect x="20" y="194" width="600" height="64" rx="8" fill="var(--panel)" stroke="var(--line)"/><text x="320" y="234" text-anchor="middle" fill="var(--fg)" font-size="24" font-family="sans-serif">策略、预算与公平调度</text><text x="320" y="280" text-anchor="middle" fill="var(--soft)" font-size="24">↓</text><rect x="20" y="286" width="600" height="64" rx="8" fill="var(--panel)" stroke="var(--line)"/><text x="320" y="326" text-anchor="middle" fill="var(--fg)" font-size="24" font-family="sans-serif">外部供应商（独立边界）</text><text x="320" y="372" text-anchor="middle" fill="var(--soft)" font-size="24">↓</text><rect x="20" y="378" width="600" height="64" rx="8" fill="var(--panel)" stroke="var(--line)"/><text x="320" y="418" text-anchor="middle" fill="var(--fg)" font-size="24" font-family="sans-serif">认证回执与追加证据</text><text x="320" y="464" text-anchor="middle" fill="var(--soft)" font-size="24">↓</text><rect x="20" y="470" width="600" height="64" rx="8" fill="var(--panel)" stroke="var(--line)"/><text x="320" y="510" text-anchor="middle" fill="var(--fg)" font-size="24" font-family="sans-serif">可修订的查询投影</text></svg>
-<figcaption data-claim="C18">原创建议图：逻辑职责不要求逐一拆成微服务；按瓶颈与风险分角色部署。</figcaption>
+<figcaption data-claim="C18">架构建议图：逻辑职责不要求逐一拆成微服务；按瓶颈与风险分角色部署。</figcaption>
 </figure>
 <p data-claim="C1">AWS 的 outbox 样例明确包含重复消息处理责任；采用 outbox 并不消除所有重复。[<a href="https://github.com/aws-samples/transactional-outbox-pattern/blob/6c2a614c13e0e2a155294ef3756c947461530ec1/README.md">来源</a>]</p>
 <p data-claim="C2">Kafka 的指定设计文档要求外部目标系统配合实现外部恰好一次，不能直接扩展为任意邮件或短信 API 的保证。[<a href="https://github.com/apache/kafka/blob/253f8ebe7157174ec898f6b79346a38d80347c5f/docs/design/design.md">来源</a>]</p>
@@ -39,7 +39,7 @@
 </section>
 <section>
 <h2>目标与测量分开</h2>
-<p data-claim="C19">目标来自用户原始需求，当前未测量；度量方法的背景见<a href="#sources">参考来源</a>。</p>
+<p data-claim="C19">当前交付为原创架构合同，不是完整运行服务；用户目标仍未测量。度量方法的背景见<a href="#sources">参考来源</a>。</p>
 <table><thead><tr><th>用户目标</th><th>研究采用的边界</th><th>状态</th></tr></thead><tbody>
 <tr><td>QPS &gt; <data class="fact" value="10000" data-fact="F1" data-unit="QPS" data-claim-kind="assumed" data-lineage="ASSUMED">10000</data></td><td>有界请求下可靠受理</td><td>目标，未测</td></tr>
 <tr><td><data class="fact" value="99.99" data-fact="F2" data-unit="%" data-claim-kind="assumed" data-lineage="ASSUMED">99.99</data></td><td>可靠受理可用性，窗口待定</td><td>目标，未证</td></tr>
@@ -55,7 +55,7 @@
 </section>
 <section>
 <h2 id="sources">参考来源 / Sources</h2>
-<p class="muted" data-claim="C19">完整固定版本清单随项目发布；下列来源是报告的主要入口，正文不依赖搜索摘要。 <a href="#sources">来源与方法</a></p>
+<p class="muted" data-claim="C19">完整固定版本清单见项目来源登记；下列来源是报告的主要入口，正文不依赖搜索摘要。 <a href="#sources">来源与方法</a></p>
 <ul class="sources">
 <li data-claim="C19"><a href="https://github.com/aws-samples/transactional-outbox-pattern/tree/6c2a614c13e0e2a155294ef3756c947461530ec1">AWS transactional outbox 样例</a></li>
 <li data-claim="C19"><a href="https://github.com/rabbitmq/rabbitmq-website/tree/48a238e7d8636ad5bd2de12719a6eb23208a0d2f/docs">RabbitMQ 可靠性、优先级与消费者文档</a></li>
