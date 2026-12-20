@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>统一通知平台：架构研究与交付边界</title>
+<style>
+:root{color-scheme:light dark;--bg:var(--background,light-dark(#ffffff,#10141c));--fg:var(--foreground,light-dark(#182233,#edf0f5));--soft:var(--muted-foreground,light-dark(#526071,#b0bccb));--line:var(--border,light-dark(#d9e0e8,#354152));--panel:var(--card,light-dark(#f5f7fa,#192231));--ink:var(--primary,light-dark(#204fba,#a7c4ff))}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-sans,system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif);font-size:17px;line-height:1.8}main{max-width:880px;margin:auto}header{padding:22px 0 16px}h1{font-size:31px;line-height:1.35;margin:0 0 20px;font-weight:750}h2{font-size:24px;line-height:1.4;margin:40px 0 16px}h3{font-size:20px;margin:30px 0 14px}p{margin:12px 0}a{color:var(--ink);text-underline-offset:4px;overflow-wrap:anywhere}a:focus-visible{outline:2px solid var(--ink);outline-offset:4px}.intro{font-size:19px}small,.muted,figcaption{color:var(--soft);font-size:15px}table{width:100%;border-collapse:collapse;margin:18px 0}th,td{padding:12px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:650}figure{margin:24px 0}figcaption{margin-top:12px}.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:16px;background:var(--panel);border:1px solid var(--line);min-height:260px}.node{padding:14px;border:1px solid var(--line);background:var(--bg)}.node strong{display:block;font-size:18px}.node span{font-size:15px;color:var(--soft)}.sources{padding-left:25px}.sources li{margin:12px 0}footer{padding:25px 0 35px;border-top:1px solid var(--line);margin-top:35px}::selection{background:var(--ink);color:var(--bg)}@media(max-width:650px){body{font-size:17px}main{padding:0 14px}h1{font-size:28px}.flow{grid-template-columns:1fr;min-height:0}th,td{padding:10px 6px;font-size:15px}.intro{font-size:18px}}@media(min-width:651px){main{padding:0 24px}}
+</style>
+</head>
+<body><main>
+<header>
+<h1>统一通知平台：先建立可信合同</h1>
+<p class="intro" data-claim="C19">交付的是原创架构与合同项目，不是已可运行的通知服务；没有生产性能、安全认证或供应商可用性背书。</p>
+<p data-claim="C19"><a href="https://github.com/tomllt/unified-notify">查看开源项目与完整设计文档</a></p>
+</header>
+<section>
+<h2>推荐的系统边界</h2>
+<p data-claim="C15">设计建议：把可靠受理、异步执行和外部结果分开。先原子记录通知意图与后续义务，再由执行器调度；未知结果不冒充失败，也不自动换供应商重发。 <a href="#sources">来源与方法</a></p>
+<figure aria-label="原创架构流程图">
+<svg aria-roledescription="流程图" data-kind="diagram" role="img" aria-label="建议的统一通知处理链路" viewBox="0 0 640 560" style="width:100%;height:auto;display:block" xmlns="http://www.w3.org/2000/svg"><title>统一通知处理链路</title><rect x="20" y="10" width="600" height="64" rx="8" fill="var(--panel)" stroke="var(--line)"/><text x="320" y="50" text-anchor="middle" fill="var(--fg)" font-size="24" font-family="sans-serif">业务调用方与可靠受理</text><text x="320" y="96" text-anchor="middle" fill="var(--soft)" font-size="24">↓</text><rect x="20" y="102" width="600" height="64" rx="8" fill="var(--panel)" stroke="var(--line)"/><text x="320" y="142" text-anchor="middle" fill="var(--fg)" font-size="24" font-family="sans-serif">事务意图与可恢复待办</text><text x="320" y="188" text-anchor="middle" fill="var(--soft)" font-size="24">↓</text><rect x="20" y="194" width="600" height="64" rx="8" fill="var(--panel)" stroke="var(--line)"/><text x="320" y="234" text-anchor="middle" fill="var(--fg)" font-size="24" font-family="sans-serif">策略、预算与公平调度</text><text x="320" y="280" text-anchor="middle" fill="var(--soft)" font-size="24">↓</text><rect x="20" y="286" width="600" height="64" rx="8" fill="var(--panel)" stroke="var(--line)"/><text x="320" y="326" text-anchor="middle" fill="var(--fg)" font-size="24" font-family="sans-serif">外部供应商（独立边界）</text><text x="320" y="372" text-anchor="middle" fill="var(--soft)" font-size="24">↓</text><rect x="20" y="378" width="600" height="64" rx="8" fill="var(--panel)" stroke="var(--line)"/><text x="320" y="418" text-anchor="middle" fill="var(--fg)" font-size="24" font-family="sans-serif">认证回执与追加证据</text><text x="320" y="464" text-anchor="middle" fill="var(--soft)" font-size="24">↓</text><rect x="20" y="470" width="600" height="64" rx="8" fill="var(--panel)" stroke="var(--line)"/><text x="320" y="510" text-anchor="middle" fill="var(--fg)" font-size="24" font-family="sans-serif">可修订的查询投影</text></svg>
+<figcaption data-claim="C18">架构建议图：逻辑职责不要求逐一拆成微服务；按瓶颈与风险分角色部署。</figcaption>
+</figure>
+<p data-claim="C1">AWS 的 outbox 样例明确包含重复消息处理责任；采用 outbox 并不消除所有重复。[<a href="https://github.com/aws-samples/transactional-outbox-pattern/blob/6c2a614c13e0e2a155294ef3756c947461530ec1/README.md">来源</a>]</p>
+<p data-claim="C2">Kafka 的指定设计文档要求外部目标系统配合实现外部恰好一次，不能直接扩展为任意邮件或短信 API 的保证。[<a href="https://github.com/apache/kafka/blob/253f8ebe7157174ec898f6b79346a38d80347c5f/docs/design/design.md">来源</a>]</p>
+</section>
+<section>
+<h2>结果必须保留证据范围</h2>
+<p data-claim="C5">FCM 指定 SDK 的成功计数描述的是成功交接给发送系统，不是设备显示或用户已读。[<a href="https://github.com/firebase/firebase-admin-node/blob/e8a497025b04315bb6eabebe5b524a7f8716f932/src/messaging/messaging-api.ts">来源</a>] <a href="#sources">来源与方法</a></p>
+<p data-claim="C6">历史 SendGrid 文档描述了接收服务器接受后再异步退信的情况；这是历史反例，不是当前供应商能力认证。[<a href="https://github.com/sendgrid/docs/blob/c3eb3fef6132c26b9ee0f94de031e6b0fac7b1c5/content/docs/for-developers/tracking-events/event.md">来源</a>]</p>
+<p data-claim="C16">设计建议：原始事件按保留政策追加，按 attempt 保存独立事实，查询投影可修订；不让迟到响应覆盖其他尝试，也不让投影重建重新发送通知。</p>
+</section>
+<section>
+<h2>安全与策略不能只在入口检查</h2>
+<p data-claim="C3">共享队列本身不是租户隔离边界；异步消费仍需可信租户上下文和目标授权。[<a href="https://github.com/OWASP/CheatSheetSeries/blob/e87325e273ef8f1b602b3ad3faddb14d33b8c392/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.md">来源</a>] <a href="#sources">来源与方法</a></p>
+<p data-claim="C4">签名有效不自动阻止重复处理；认证、去重、归属和持久接收是不同的门禁。[<a href="https://github.com/OWASP/CheatSheetSeries/blob/e87325e273ef8f1b602b3ad3faddb14d33b8c392/cheatsheets/Webhook_Security_Cheat_Sheet.md">来源</a>]</p>
+<p data-claim="C17">设计建议：当前策略与发送授权在本地共同线性化，模板及依赖内容保持不可变；取消先提交则阻止新提交，外呼已经进入临界区后不承诺撤回。外部策略同步延迟必须另行公开。</p>
+</section>
+<section>
+<h2>目标与测量分开</h2>
+<p data-claim="C19">当前交付为原创架构合同，不是完整运行服务；用户目标仍未测量。度量方法的背景见<a href="#sources">参考来源</a>。</p>
+<table><thead><tr><th>用户目标</th><th>研究采用的边界</th><th>状态</th></tr></thead><tbody>
+<tr><td>QPS &gt; <data class="fact" value="10000" data-fact="F1" data-unit="QPS" data-claim-kind="assumed" data-lineage="ASSUMED">10000</data></td><td>有界请求下可靠受理</td><td>目标，未测</td></tr>
+<tr><td><data class="fact" value="99.99" data-fact="F2" data-unit="%" data-claim-kind="assumed" data-lineage="ASSUMED">99.99</data></td><td>可靠受理可用性，窗口待定</td><td>目标，未证</td></tr>
+<tr><td>P99 &lt; <data class="fact" value="10" data-fact="F3" data-unit="ms" data-claim-kind="assumed" data-lineage="ASSUMED">10</data></td><td>平台接入至持久提交，不含外部送达</td><td>边界待确认，未测</td></tr>
+</tbody></table>
+<p data-claim="C8">指定 RabbitMQ 文档将 consumer capacity 定义为提示；它不单独证明本项目有可用吞吐余量。[<a href="https://github.com/rabbitmq/rabbitmq-website/blob/48a238e7d8636ad5bd2de12719a6eb23208a0d2f/docs/consumers.md">来源</a>]</p>
+<p data-claim="C13">所引压测文档区分计划和实际负载：闭合模型可能随响应变慢而降低到达率，开放模型也需记录未发出迭代。[<a href="https://github.com/grafana/k6-docs/blob/3e30f2cb9d6808539d2ab165dc1a30622b513cb8/docs/sources/k6/v2.4.x/using-k6/scenarios/concepts/open-vs-closed.md">来源</a>、<a href="https://github.com/grafana/k6-docs/blob/3e30f2cb9d6808539d2ab165dc1a30622b513cb8/docs/sources/k6/v2.4.x/using-k6/scenarios/concepts/dropped-iterations.md">来源</a>]</p>
+</section>
+<section>
+<h2>复用需要路径级许可审查</h2>
+<p data-claim="C10">指定 Novu 许可文件对企业目录另行规定，不能把整仓库概括为 MIT；本项目没有复制其实现。[<a href="https://github.com/novuhq/novu/blob/1181baecdfcb1e40c4b654a961b1550bb7fe5554/LICENSE-ENTERPRISE">来源</a>、<a href="https://github.com/novuhq/novu/blob/1181baecdfcb1e40c4b654a961b1550bb7fe5554/EE-PACKAGES-LICENSE">来源</a>] <a href="#sources">来源与方法</a></p>
+<p data-claim="C11">Notifo 指定根许可证是 MIT；这不替代其全部依赖、分发产物或性能审查。[<a href="https://github.com/notifo-io/notifo/blob/54da324ff6f4c51ca959751bdc6572e20c10a6e4/LICENSE">来源</a>]</p>
+</section>
+<section>
+<h2 id="sources">参考来源 / Sources</h2>
+<p class="muted" data-claim="C19">完整固定版本清单见项目来源登记；下列来源是报告的主要入口，正文不依赖搜索摘要。 <a href="#sources">来源与方法</a></p>
+<ul class="sources">
+<li data-claim="C19"><a href="https://github.com/aws-samples/transactional-outbox-pattern/tree/6c2a614c13e0e2a155294ef3756c947461530ec1">AWS transactional outbox 样例</a></li>
+<li data-claim="C19"><a href="https://github.com/rabbitmq/rabbitmq-website/tree/48a238e7d8636ad5bd2de12719a6eb23208a0d2f/docs">RabbitMQ 可靠性、优先级与消费者文档</a></li>
+<li data-claim="C19"><a href="https://github.com/apache/kafka/tree/253f8ebe7157174ec898f6b79346a38d80347c5f/docs">Apache Kafka 设计与跨中心文档</a></li>
+<li data-claim="C19"><a href="https://github.com/OWASP/CheatSheetSeries/tree/e87325e273ef8f1b602b3ad3faddb14d33b8c392/cheatsheets">OWASP 多租户与 Webhook 指南</a></li>
+<li data-claim="C19"><a href="https://github.com/tomllt/unified-notify/blob/main/docs/research/sources.md">项目完整来源登记与适用范围</a></li>
+</ul>
+</section>
+<footer>
+<h2>研究方法与限制 / Method</h2>
+<p data-claim="C19">采用分轴研究、固定提交源码取证、反例推演和独立文档审查。浏览器来源接入与搜索限流影响了网页核验；全部外部快照共享 GitHub 托管，不能冒充多域名独立验证。</p>
+<p data-claim="C19">没有部署通知服务、调用真实发送链路或执行性能基准。具体供应商当前合同、负载、地域恢复和法定保留仍待实施确认。逻辑反例和静态文档检查不替代生产测试。</p>
+</footer>
+</main></body></html>
